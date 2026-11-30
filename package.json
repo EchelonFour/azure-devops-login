@@ -19,7 +19,7 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@actions/core": "^1.11.1",
+    "@actions/core": "^3.0.1",
     "@azure/identity": "^4.13.0",
     "fast-xml-parser": "^5.3.3",
     "ini": "^6.0.0"
