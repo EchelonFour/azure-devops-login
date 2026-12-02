@@ -17,6 +17,10 @@ inputs:
     description: comma separated list of nuget sources to read for logging in
     required: true
     default: 'nuget.config'
+  acr:
+    description: comma or newline separated list of Azure Container Registries (names or login servers) to login to with docker
+    required: false
+    default: ''
   login-urls:
     description: |
       comma separated list of Azure DevOps organization URLs to login to.
@@ -33,6 +37,10 @@ inputs:
     default: true
   build-nuget-credentials-file:
     description: Whether to build a nuget.config file with the credentials for use in later steps
+    required: false
+    default: true
+  run-docker-login:
+    description: Whether to run docker login for the specified Azure Container Registries, instead of just giving output token
     required: false
     default: true
   client-id:
@@ -52,6 +60,10 @@ outputs:
     description: The path to the generated .npmrc file with credentials, if one was made
   nuget-credential-file:
     description: The path to the generated nuget.config file with credentials, if one was made
+  acr-token:
+    description: The Azure Container Registry access token retrieved (only set when a single registry is specified)
+  acr-tokens:
+    description: JSON object mapping each Azure Container Registry login server to its access token
 runs:
   using: node24
   main: dist/index.js

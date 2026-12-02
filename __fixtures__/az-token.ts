@@ -1,5 +1,9 @@
 import { jest } from '@jest/globals'
 
-import type { getTokenFromAzTool as getTokenFromAzToolType } from '../src/az-token.js'
+import type {
+  getAdoTokenFromAz as getAdoTokenFromAzType,
+  getAcrEntraTokenFromAz as getAcrEntraTokenFromAzType,
+} from '../src/az-token.js'
 
-export const getTokenFromAzTool = jest.fn<typeof getTokenFromAzToolType>()
+export const getAdoTokenFromAz = jest.fn<typeof getAdoTokenFromAzType>()
+export const getAcrEntraTokenFromAz = jest.fn<typeof getAcrEntraTokenFromAzType>()

@@ -3,7 +3,7 @@ import { jest } from '@jest/globals'
 
 export const mockGetToken = jest
   .fn<identity.ClientAssertionCredential['getToken']>()
-  .mockImplementation(async () => ({ token: 'mock-token' } as unknown as identity.AccessToken))
+  .mockImplementation(async () => ({ token: 'mock-token' }) as unknown as identity.AccessToken)
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const ClientAssertionCredential = jest
@@ -22,5 +22,5 @@ export const ClientAssertionCredential = jest
           await getAssertion()
           return mockGetToken(scopes, tokenOptions)
         },
-      } as unknown as identity.ClientAssertionCredential),
+      }) as unknown as identity.ClientAssertionCredential,
   )

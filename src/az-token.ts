@@ -6,12 +6,23 @@ import { ClientAssertionCredential } from '@azure/identity'
 
 const execAsync = promisify(exec)
 
-const SCOPE = '499b84ac-1321-427f-aa17-267ca6975798/.default' // this scope is for Azure DevOps and lets you do package operations
+const ADO_SCOPE = '499b84ac-1321-427f-aa17-267ca6975798/.default' // this scope is for Azure DevOps and lets you do package operations
+const ACR_SCOPE = 'https://containerregistry.azure.net/.default'
 
-export async function getTokenFromAzTool(): Promise<string> {
-  core.debug('Getting token from az tool')
+type AzureScope = typeof ACR_SCOPE | typeof ADO_SCOPE
 
-  const { stdout, stderr } = await execAsync(`az account get-access-token --scope '${SCOPE}' -o json`, {
+let cachedCredential: ClientAssertionCredential | undefined = undefined
+let cachedIdToken: string | undefined = undefined
+
+export function clearCredentialCache(): void {
+  cachedCredential = undefined
+  cachedIdToken = undefined
+}
+
+async function getTokenFromAzTool(scope: AzureScope): Promise<string> {
+  core.debug(`Getting token from az tool for scope ${scope}`)
+
+  const { stdout, stderr } = await execAsync(`az account get-access-token --scope '${scope}' -o json`, {
     encoding: 'utf8',
   })
 
@@ -33,31 +44,41 @@ export async function getTokenFromAzTool(): Promise<string> {
     throw new Error(`Error parsing az tool output: ${errorMessage}. ${stderr}`, { cause: error })
   }
 }
+async function getIdToken(): Promise<string> {
+  if (cachedIdToken !== undefined) {
+    return cachedIdToken
+  }
+  const idToken = await core.getIDToken(core.getInput('audience', { required: true }))
+  cachedIdToken = idToken
+  return idToken
+}
 
-export async function getTokenFromDirectAssertion(tenantId: string, clientId: string): Promise<string> {
-  const cred = new ClientAssertionCredential(tenantId, clientId, async () =>
-    core.getIDToken(core.getInput('audience', { required: true })),
-  )
-  const { token } = await cred.getToken(SCOPE)
+async function getTokenFromDirectAssertion(tenantId: string, clientId: string, scope: AzureScope): Promise<string> {
+  cachedCredential ??= new ClientAssertionCredential(tenantId, clientId, async () => getIdToken())
+  const { token } = await cachedCredential.getToken(scope)
   core.setSecret(token)
   return token
 }
 
-async function acquireToken(): Promise<string> {
+async function acquireToken(scope: AzureScope): Promise<string> {
   const tenantId = core.getInput('tenant-id')
   const clientId = core.getInput('client-id')
 
   if (tenantId && clientId) {
     core.debug('Getting token using direct client assertion method')
-    return getTokenFromDirectAssertion(tenantId, clientId)
+    return getTokenFromDirectAssertion(tenantId, clientId, scope)
   } else {
     core.debug('Getting token using az tool method')
-    return getTokenFromAzTool()
+    return getTokenFromAzTool(scope)
   }
 }
 
-export async function getTokenFromAz(): Promise<string> {
-  const token = await acquireToken()
+export async function getAdoTokenFromAz(): Promise<string> {
+  const token = await acquireToken(ADO_SCOPE)
   core.setOutput('token', token)
   return token
+}
+
+export async function getAcrEntraTokenFromAz(): Promise<string> {
+  return acquireToken(ACR_SCOPE)
 }
