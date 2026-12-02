@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/EchelonFour/azure-devops-login/compare/v1.1.0...v1.2.0) (2026-12-02)
+
+
+### Features
+
+* ✨ add docker login ([6454aa4](https://github.com/EchelonFour/azure-devops-login/commit/6454aa4907bf9d8f0a0ae4fd4a8cf8a07e4ab41f))
+* ✨ add docker login to acr repo ([247aaeb](https://github.com/EchelonFour/azure-devops-login/commit/247aaeb42a3c42a31f362ccde5d4fc80b53d2a23))
+
 ## [1.1.0](https://github.com/EchelonFour/azure-devops-login/compare/v1.0.0...v1.1.0) (2025-11-21)
 
 
