@@ -1,5 +1,8 @@
 ignoredBuiltDependencies:
+  - '@parcel/watcher'
   - unrs-resolver
+
+minimumReleaseAge: 20160
 
 onlyBuiltDependencies:
   - esbuild
