@@ -43,7 +43,7 @@ jobs:
         with:
           reviewdog_version: v0.21.0
 
-      - uses: reviewdog/action-suggester@v1.24
+      - uses: reviewdog/action-suggester@v1.27
         if: github.event_name == 'pull_request'
         with:
           tool_name: prettier
@@ -52,6 +52,6 @@ jobs:
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: reviewdog/action-actionlint@v1.69
+      - uses: reviewdog/action-actionlint@v1.84
         with:
           reporter: ${{ github.event_name == 'pull_request' && 'github-pr-review' || 'github-check' }}
