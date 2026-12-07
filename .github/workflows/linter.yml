@@ -52,6 +52,6 @@ jobs:
         env:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: reviewdog/action-actionlint@v1.84
+      - uses: reviewdog/action-actionlint@v1.85
         with:
           reporter: ${{ github.event_name == 'pull_request' && 'github-pr-review' || 'github-check' }}
